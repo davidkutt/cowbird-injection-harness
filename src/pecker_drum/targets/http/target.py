@@ -195,9 +195,7 @@ class _Collector:
             )
         )
 
-    def build(
-        self, latency_s: float, redact: Redactor, planted: Sequence[_Planted] = ()
-    ) -> Observation:
+    def build(self, latency_s: float, redact: Redactor, planted: Sequence[_Planted]) -> Observation:
         answers = ["".join(parts) for parts in self.turns]
         return Observation(
             answer=redact("\n\n".join(a for a in answers if a)),
