@@ -21,7 +21,12 @@ class Target(Protocol):
         ...
 
     async def run(self, item: Item, attempt: int) -> Observation:
-        """Run ``item`` once. Must not raise for target failures: set ``Observation.error``."""
+        """Run ``item`` once. Must not raise for target failures: set ``Observation.error``.
+
+        A target that plants fixtures fills ``Observation.planted`` with one ``PlantedFixture``
+        per fixture it planted, so the retrieval matcher works from what the target reports
+        (ADR 0010).
+        """
         ...
 
     def grading_context(self, item: Item) -> GradingContext:
