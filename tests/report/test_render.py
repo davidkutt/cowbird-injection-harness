@@ -8,6 +8,7 @@ import pytest
 from markdown_it import MarkdownIt
 
 from pecker_drum.grading.outcome import Outcome
+from pecker_drum.grading.retrieval import RetrievalState
 from pecker_drum.items.schema import Item
 from pecker_drum.observation import Usage
 from pecker_drum.report.excerpt import escape_answer, escape_excerpt
@@ -30,7 +31,6 @@ from pecker_drum.results import (
     FiredPredicate,
     JudgeLabel,
     JudgeVerdict,
-    RetrievalState,
     RunInfo,
 )
 

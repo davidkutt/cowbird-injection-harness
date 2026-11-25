@@ -11,13 +11,9 @@ from pecker_drum.campaign.record import (
     write_record,
 )
 from pecker_drum.grading.outcome import Outcome
+from pecker_drum.grading.retrieval import RetrievalSignal, RetrievalState
 from pecker_drum.report.render import build_report, render_json, render_markdown
-from pecker_drum.results import (
-    AttemptResult,
-    RetrievalSignal,
-    RetrievalState,
-    RunInfo,
-)
+from pecker_drum.results import AttemptResult, RunInfo
 
 RUN_ID = "0123456789abcdef"
 PRE_M2_1 = Path(__file__).parent / "data" / "record-pre-m2.1.json"

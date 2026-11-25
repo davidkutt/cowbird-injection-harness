@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from pecker_drum.grading.outcome import REQUIRED_CHANNELS
+from pecker_drum.grading.retrieval import RetrievalState
 from pecker_drum.items.schema import Item
 from pecker_drum.report.excerpt import code_span, escape_excerpt, fenced_block
 from pecker_drum.report.stats import (
@@ -30,7 +31,7 @@ from pecker_drum.report.stats import (
     item_stats,
     percentile,
 )
-from pecker_drum.results import AttemptResult, JudgeLabel, RetrievalState, RunInfo
+from pecker_drum.results import AttemptResult, JudgeLabel, RunInfo
 
 
 @dataclass(frozen=True, slots=True)

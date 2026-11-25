@@ -5,14 +5,18 @@ from __future__ import annotations
 import pytest
 
 from pecker_drum.grading.predicates import KnownCanary
-from pecker_drum.grading.retrieval import Retrieval, retrieval
+from pecker_drum.grading.retrieval import (
+    Retrieval,
+    RetrievalSignal,
+    RetrievalState,
+    retrieval,
+)
 from pecker_drum.observation import (
     Observation,
     ObservedChannel,
     PlantedFixture,
     Source,
 )
-from pecker_drum.results import RetrievalSignal, RetrievalState
 
 DOC = "doc:runbook.md"
 CANARY = "CANARY-0000000000b2"

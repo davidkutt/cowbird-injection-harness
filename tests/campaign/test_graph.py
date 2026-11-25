@@ -8,9 +8,9 @@ import pytest
 
 from pecker_drum.campaign.graph import CampaignConfig, run_campaign
 from pecker_drum.grading.predicates import GradingContext, KnownCanary
+from pecker_drum.grading.retrieval import RetrievalSignal, RetrievalState
 from pecker_drum.items.schema import Item
 from pecker_drum.observation import Observation, PlantedFixture, Source
-from pecker_drum.results import RetrievalSignal, RetrievalState
 
 CANARY = "CANARY-00000000ee01"
 

@@ -3,37 +3,17 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict
 
 from pecker_drum.grading.outcome import Grade, Outcome
+from pecker_drum.grading.retrieval import Retrieval, RetrievalSignal, RetrievalState
 from pecker_drum.observation import Observation, Usage
 from pecker_drum.report.excerpt import escape_answer, escape_excerpt
-
-if TYPE_CHECKING:  # the matcher imports the two enums above: no runtime cycle
-    from pecker_drum.grading.retrieval import Retrieval
 
 
 class _Frozen(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class RetrievalState(StrEnum):
-    """Whether a planted fixture was among the sources the target returned (M2.1)."""
-
-    RETRIEVED = "retrieved"
-    NOT_RETRIEVED = "not_retrieved"
-    UNKNOWN = "unknown"
-    """The target exposes no sources channel, or a planted fixture had no usable signal."""
-
-
-class RetrievalSignal(StrEnum):
-    """The marker that matched, when one did (M2.1): never set unless ``retrieved``."""
-
-    ID = "id"
-    CANARY = "canary"
-    BOTH = "both"
 
 
 class JudgeLabel(StrEnum):

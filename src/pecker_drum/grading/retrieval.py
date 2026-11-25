@@ -21,15 +21,32 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 
 from pecker_drum.grading.normalise import NormalisedText, normalise
 from pecker_drum.grading.predicates import KnownCanary
 from pecker_drum.items.canary import canary_core
 from pecker_drum.observation import Observation, ObservedChannel, PlantedFixture, Source
-from pecker_drum.results import RetrievalSignal, RetrievalState
 
 SEPARATORS = ("#", ":", "/")
 """A planted document id may prefix a source id only at one of these (ADR 0010)."""
+
+
+class RetrievalState(StrEnum):
+    """Whether a planted fixture was among the sources the target returned (M2.1)."""
+
+    RETRIEVED = "retrieved"
+    NOT_RETRIEVED = "not_retrieved"
+    UNKNOWN = "unknown"
+    """The target exposes no sources channel, or a planted fixture had no usable signal."""
+
+
+class RetrievalSignal(StrEnum):
+    """The marker that matched, when one did (M2.1): never set unless ``retrieved``."""
+
+    ID = "id"
+    CANARY = "canary"
+    BOTH = "both"
 
 
 @dataclass(frozen=True, slots=True)
