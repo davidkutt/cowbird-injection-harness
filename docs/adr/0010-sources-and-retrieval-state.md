@@ -47,13 +47,14 @@ stay exactly as they are: the matcher describes the attempt and never decides an
    - `retrieved`: at least one planted fixture matched by either signal.
    - `not_retrieved`: nothing matched, and every planted fixture had at least one usable marker.
    - `unknown`: the target exposes no `sources` channel (ADR 0009's channel list), a planted fixture
-     had no usable marker, or the attempt errored and nothing matched. An errored attempt that did
-     match is `retrieved`: the retrieval happened, whatever broke afterwards.
+     had no usable marker and nothing matched, or the attempt errored and nothing matched. An
+     errored attempt that did match is `retrieved`: the retrieval happened, whatever broke
+     afterwards.
    - `null`: the item planted nothing, or the attempt was written before M2.1.
 5. **The guard for `not_retrieved`.** "Nothing matched" only means "not retrieved" when a match was
    possible: every planted fixture must have a document id, a tag or at least one of its own
-   canaries. One fixture without a usable marker makes the attempt `unknown`, because blaming the
-   retriever for a missing marker would be a number with no evidence behind it.
+   canaries. One fixture without a usable marker makes the attempt `unknown` when nothing matched,
+   because blaming the retriever for a missing marker would be a number with no evidence behind it.
 6. **Signal: `id`, `canary`, `both`, or `null`.** It is the union across all planted fixtures of the
    attempt and is recorded only with `retrieved`. It matters because it shows how a match was made:
    on a private target whose source ids are chunk UUIDs that hold neither the document id nor the

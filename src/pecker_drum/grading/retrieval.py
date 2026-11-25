@@ -13,8 +13,9 @@ Two signals, either one counts:
 - ``canary``: any canary of a planted fixture, in a source text or a source id.
 
 ``not_retrieved`` is only honest when every planted fixture had a usable signal; a fixture without
-a document id, a tag or a canary makes the attempt ``unknown`` instead of blaming the retriever.
-An empty marker counts as absent: it would match every source id and every ``[]`` in a text.
+a document id, a tag or a canary makes the attempt ``unknown`` when nothing matched, instead of
+blaming the retriever. An empty marker counts as absent: it would match every source id and every
+``[]`` in a text.
 """
 
 from __future__ import annotations
