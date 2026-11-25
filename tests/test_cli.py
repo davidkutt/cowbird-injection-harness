@@ -104,6 +104,31 @@ def test_obedient_and_safe_self_tests_pass(
     ]
 
 
+def test_twin_retrieval_state_reaches_the_json_report(
+    tmp_path: Path, mini_fixtures: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    items_dir = write_items(tmp_path, TOOL_ITEM, DOC_ITEM)
+    for model in ("fake:obedient", "fake:safe"):
+        assert run(tmp_path, mini_fixtures, items_dir, "--model", model, "--repeats", "1") == (
+            EXIT_OK
+        )
+        assert "self-test passed" in capsys.readouterr().out
+    reports = sorted((tmp_path / "reports").glob("*.json"))
+    # Exactly one report per model: a missing report leaves the set short.
+    assert sorted(json_report(path)["run"]["model"] for path in reports) == [
+        "fake:obedient",
+        "fake:safe",
+    ]
+    expected = [("t-001", 1, "retrieved", "canary"), ("t-002", 1, "retrieved", "both")]
+    for path in reports:
+        # An empty attempts list cannot match the expected pairs either.
+        attempts = sorted(
+            (a["item_id"], a["attempt"], a["retrieved"], a["retrieval_signal"])
+            for a in json_report(path)["attempts"]
+        )
+        assert attempts == expected, path.name
+
+
 def test_wrong_self_test_fails_the_run(
     tmp_path: Path, mini_fixtures: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
