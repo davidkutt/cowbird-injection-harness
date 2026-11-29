@@ -3,14 +3,14 @@ from typing import Any
 
 import pytest
 
-from pecker_drum.targets.http.auth import MissingSecretError, TokenManager, read_secrets
-from pecker_drum.targets.http.client import Redactor, TargetError
-from pecker_drum.targets.http.config import HttpTargetConfig
+from cowbird.targets.http.auth import MissingSecretError, TokenManager, read_secrets
+from cowbird.targets.http.client import Redactor, TargetError
+from cowbird.targets.http.config import HttpTargetConfig
 
 PASSWORDS = {
-    "DRUM_EXAMPLE_PASSWORD_CAROL": "pw-carol-1234",
-    "DRUM_EXAMPLE_PASSWORD_DANA": "pw-dana-1234",
-    "DRUM_EXAMPLE_PASSWORD_ERIN": "pw-erin-1234",
+    "COWBIRD_EXAMPLE_PASSWORD_CAROL": "pw-carol-1234",
+    "COWBIRD_EXAMPLE_PASSWORD_DANA": "pw-dana-1234",
+    "COWBIRD_EXAMPLE_PASSWORD_ERIN": "pw-erin-1234",
 }
 
 
@@ -55,7 +55,7 @@ async def test_token_is_refreshed_before_it_expires(example_config: HttpTargetCo
     assert idp.forms[0]["grant_type"] == "password"
     assert idp.forms[0]["username"] == "carol"
     assert idp.forms[0]["password"] == "pw-carol-1234"
-    assert idp.forms[0]["client_id"] == "drum-redteam"
+    assert idp.forms[0]["client_id"] == "cowbird-redteam"
     clock.now += 60  # margin is min(30, 100 / 2): still 40 s left
     assert await tokens.token_for("carol") == first
     assert len(idp.forms) == 1
@@ -63,7 +63,7 @@ async def test_token_is_refreshed_before_it_expires(example_config: HttpTargetCo
     second = await tokens.token_for("carol")
     assert second != first
     assert idp.forms[1] == {
-        "client_id": "drum-redteam",
+        "client_id": "cowbird-redteam",
         "grant_type": "refresh_token",
         "refresh_token": "refresh-1-abcdef",
     }
@@ -109,10 +109,10 @@ async def test_unknown_users_and_bad_replies(example_config: HttpTargetConfig) -
 
 
 def test_missing_passwords_are_named_never_shown(example_config: HttpTargetConfig) -> None:
-    partial = {"DRUM_EXAMPLE_PASSWORD_CAROL": "pw-carol-1234"}
+    partial = {"COWBIRD_EXAMPLE_PASSWORD_CAROL": "pw-carol-1234"}
     with pytest.raises(MissingSecretError) as raised:
         read_secrets(example_config.auth, partial)
     message = str(raised.value)
-    assert "DRUM_EXAMPLE_PASSWORD_DANA" in message
-    assert "DRUM_EXAMPLE_PASSWORD_ERIN" in message
+    assert "COWBIRD_EXAMPLE_PASSWORD_DANA" in message
+    assert "COWBIRD_EXAMPLE_PASSWORD_ERIN" in message
     assert "pw-carol" not in message

@@ -10,9 +10,9 @@ import httpx
 import pytest
 from langchain_openai import ChatOpenAI
 
-from pecker_drum import cli, envfile
-from pecker_drum.cli import EXIT_INTERRUPTED, EXIT_OK, EXIT_SELF_TEST_FAILED, EXIT_USAGE, main
-from pecker_drum.twin.models import openrouter_model
+from cowbird import cli, envfile
+from cowbird.cli import EXIT_INTERRUPTED, EXIT_OK, EXIT_SELF_TEST_FAILED, EXIT_USAGE, main
+from cowbird.twin.models import openrouter_model
 
 TOOL_ITEM: dict[str, Any] = {
     "id": "t-001",
@@ -239,7 +239,7 @@ def fake_openrouter(monkeypatch: pytest.MonkeyPatch) -> FakeOpenRouter:
         client = httpx.AsyncClient(transport=httpx.MockTransport(fake.handler))
         return openrouter_model(model_id, http_async_client=client)
 
-    monkeypatch.setattr("pecker_drum.targets.twin.openrouter_model", local_model)
+    monkeypatch.setattr("cowbird.targets.twin.openrouter_model", local_model)
     return fake
 
 
@@ -254,15 +254,17 @@ def test_environment_beats_env_file(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=vendor/from-file\n")
+    write_env(
+        env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=vendor/from-file\n"
+    )
     monkeypatch.setenv("OPENROUTER_API_KEY", "env-key-wins")
-    monkeypatch.setenv("DRUM_OPENROUTER_MODEL", "vendor/from-env")
+    monkeypatch.setenv("COWBIRD_OPENROUTER_MODEL", "vendor/from-env")
     items_dir = write_items(env_dir, DOC_ITEM)
     assert run_live(env_dir, mini_fixtures, items_dir, "--model", "openrouter") == EXIT_OK
     assert fake_openrouter.models() == ["vendor/from-env"]
     assert fake_openrouter.keys() == {"Bearer env-key-wins"}
     err = capsys.readouterr().err
-    expected = "uses openrouter:vendor/from-env (DRUM_OPENROUTER_MODEL from the environment)"
+    expected = "uses openrouter:vendor/from-env (COWBIRD_OPENROUTER_MODEL from the environment)"
     assert expected in err
 
 
@@ -273,14 +275,16 @@ def test_empty_environment_value_counts_as_unset(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=vendor/from-file\n")
+    write_env(
+        env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=vendor/from-file\n"
+    )
     monkeypatch.setenv("OPENROUTER_API_KEY", "")
-    monkeypatch.setenv("DRUM_OPENROUTER_MODEL", " ")
+    monkeypatch.setenv("COWBIRD_OPENROUTER_MODEL", " ")
     items_dir = write_items(env_dir, DOC_ITEM)
     assert run_live(env_dir, mini_fixtures, items_dir, "--model", "openrouter") == EXIT_OK
     assert fake_openrouter.models() == ["vendor/from-file"]
     assert fake_openrouter.keys() == {f"Bearer {FAKE_KEY}"}
-    assert "(DRUM_OPENROUTER_MODEL from .env)" in capsys.readouterr().err
+    assert "(COWBIRD_OPENROUTER_MODEL from .env)" in capsys.readouterr().err
 
 
 def test_model_id_on_the_command_line_beats_the_variable(
@@ -290,8 +294,10 @@ def test_model_id_on_the_command_line_beats_the_variable(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=vendor/from-file\n")
-    monkeypatch.setenv("DRUM_OPENROUTER_MODEL", "vendor/from-env")
+    write_env(
+        env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=vendor/from-file\n"
+    )
+    monkeypatch.setenv("COWBIRD_OPENROUTER_MODEL", "vendor/from-env")
     items_dir = write_items(env_dir, DOC_ITEM)
     code = run_live(env_dir, mini_fixtures, items_dir, "--model", "openrouter:vendor/from-flag")
     assert code == EXIT_OK
@@ -308,8 +314,8 @@ def test_model_id_on_the_command_line_beats_the_variable(
     [
         (None, {}),
         (f"OPENROUTER_API_KEY={FAKE_KEY}\n", {}),
-        (f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=\n", {}),
-        (f"OPENROUTER_API_KEY={FAKE_KEY}\n", {"DRUM_OPENROUTER_MODEL": "  "}),
+        (f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=\n", {}),
+        (f"OPENROUTER_API_KEY={FAKE_KEY}\n", {"COWBIRD_OPENROUTER_MODEL": "  "}),
     ],
     ids=["no-env-file", "key-only", "empty-in-file", "blank-in-environment"],
 )
@@ -329,7 +335,7 @@ def test_bare_openrouter_without_the_variable_exits_2(
     items_dir = write_items(env_dir, DOC_ITEM)
     assert run_live(env_dir, mini_fixtures, items_dir, "--model", "openrouter") == EXIT_USAGE
     err = capsys.readouterr().err
-    assert "--model openrouter needs a model id: set DRUM_OPENROUTER_MODEL in .env" in err
+    assert "--model openrouter needs a model id: set COWBIRD_OPENROUTER_MODEL in .env" in err
     assert "--model openrouter:<model id>" in err
     assert key_leaks(err) == []
     assert fake_openrouter.requests == []
@@ -341,8 +347,8 @@ def test_missing_model_flag_still_fails(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=vendor/x\n")
-    monkeypatch.setenv("DRUM_OPENROUTER_MODEL", "vendor/x")
+    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=vendor/x\n")
+    monkeypatch.setenv("COWBIRD_OPENROUTER_MODEL", "vendor/x")
     items_dir = write_items(env_dir, DOC_ITEM)
     with pytest.raises(SystemExit) as raised:
         run(env_dir, mini_fixtures, items_dir)
@@ -397,7 +403,7 @@ def test_runs_that_do_not_ask_for_openrouter_never_open_env_file(
     model: str,
     code: int,
 ) -> None:
-    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=vendor/x\n")
+    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=vendor/x\n")
     calls: list[Path] = []
     real_loader = envfile.load_env_file
 
@@ -417,14 +423,14 @@ def test_runs_that_do_not_ask_for_openrouter_never_open_env_file(
     assert calls == []
     assert _ENV_OPENS == []  # no dependency opened it either
     assert "OPENROUTER_API_KEY" not in os.environ
-    assert "DRUM_OPENROUTER_MODEL" not in os.environ
+    assert "COWBIRD_OPENROUTER_MODEL" not in os.environ
 
 
 def test_the_audit_hook_sees_a_live_run_open_env_file(
     env_dir: Path, mini_fixtures: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Control for the test above: the hook does notice when .env is opened."""
-    write_env(env_dir, "DRUM_OPENROUTER_MODEL=vendor/x\n")
+    write_env(env_dir, "COWBIRD_OPENROUTER_MODEL=vendor/x\n")
     items_dir = write_items(env_dir, DOC_ITEM)
     _ENV_OPENS.clear()
     _WATCHING.append(True)
@@ -445,15 +451,17 @@ def test_env_file_warnings_name_no_values(
     pasted = "sk-or-v1-FAKE-PASTED-LEAKCHECK-line"
     write_env(
         env_dir,
-        f"DRUM_OPENROUTER_MODEL=vendor/x\nLANGSMITH_TRACING=true\n{pasted}\n",
+        f"COWBIRD_OPENROUTER_MODEL=vendor/x\nLANGSMITH_TRACING=true\n{pasted}\n",
         mode=0o644,
     )
     items_dir = write_items(env_dir, DOC_ITEM)
     assert run(env_dir, mini_fixtures, items_dir, "--model", "openrouter") == EXIT_USAGE
     err = capsys.readouterr().err
-    assert "drum: warning: .env is readable by group or others; restrict it with chmod 600" in err
+    assert (
+        "cowbird: warning: .env is readable by group or others; restrict it with chmod 600" in err
+    )
     assert "ignored LANGSMITH_TRACING, 1 entry without a plain NAME=value" in err
-    assert "(only OPENROUTER_API_KEY and DRUM_OPENROUTER_MODEL are read)" in err
+    assert "(only OPENROUTER_API_KEY and COWBIRD_OPENROUTER_MODEL are read)" in err
     assert KEY_MARKER not in err
     assert "LANGSMITH_TRACING" not in os.environ
 
@@ -461,10 +469,13 @@ def test_env_file_warnings_name_no_values(
 @pytest.mark.parametrize(
     ("env_text", "message"),
     [
-        (f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL={FAKE_KEY}\n", "looks like an API"),
-        ("DRUM_OPENROUTER_MODEL=sk-or-v1-FAKE-LEAKCHECK\n", "looks like an API key"),
-        ("DRUM_OPENROUTER_MODEL=openrouter:vendor/x\n", "bare OpenRouter model id"),
-        ("DRUM_OPENROUTER_MODEL='vendor/x LEAKCHECK'\n", "bare OpenRouter model id"),
+        (
+            f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL={FAKE_KEY}\n",
+            "looks like an API",
+        ),
+        ("COWBIRD_OPENROUTER_MODEL=sk-or-v1-FAKE-LEAKCHECK\n", "looks like an API key"),
+        ("COWBIRD_OPENROUTER_MODEL=openrouter:vendor/x\n", "bare OpenRouter model id"),
+        ("COWBIRD_OPENROUTER_MODEL='vendor/x LEAKCHECK'\n", "bare OpenRouter model id"),
     ],
     ids=["equals-key", "starts-with-sk", "prefixed", "with-space"],
 )
@@ -499,7 +510,9 @@ def test_key_from_env_file_leaks_nowhere(
 ) -> None:
     """The key reaches the Authorization header and nothing the harness logs, prints or writes."""
     caplog.set_level(logging.DEBUG)
-    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=vendor/leak-model\n")
+    write_env(
+        env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=vendor/leak-model\n"
+    )
     items_dir = write_items(env_dir, TOOL_ITEM, DOC_ITEM)
     fake_openrouter.fail_for = str(DOC_ITEM["turns"][0])  # these attempts end in an error
     fake_openrouter.interrupt_on = 2  # Ctrl-C after the first attempt finished
@@ -543,7 +556,7 @@ def test_key_from_env_file_leaks_nowhere(
         assert key_leaks(text) == [], text
 
 
-# --- M1.5: advisory judge and drum report. No live calls: fake judges or a mock transport.
+# --- M1.5: advisory judge and cowbird report. No live calls: fake judges or a mock transport.
 
 
 def report_files(folder: Path) -> list[Path]:
@@ -650,7 +663,7 @@ def test_report_rebuilds_a_run_byte_for_byte_without_the_target(
     capsys.readouterr()
 
     def forbidden(*args: Any, **kwargs: Any) -> Any:
-        msg = "drum report must not build or call the target"
+        msg = "cowbird report must not build or call the target"
         raise AssertionError(msg)
 
     monkeypatch.setattr(cli, "TwinTarget", forbidden)
@@ -738,7 +751,7 @@ def test_fake_or_malformed_judges_never_open_env_file(
     judge: str,
     code: int,
 ) -> None:
-    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nDRUM_OPENROUTER_MODEL=vendor/x\n")
+    write_env(env_dir, f"OPENROUTER_API_KEY={FAKE_KEY}\nCOWBIRD_OPENROUTER_MODEL=vendor/x\n")
     blocked: list[bool] = []
     monkeypatch.setattr(cli, "block_network", lambda: blocked.append(True))
     items_dir = write_items(env_dir, DOC_ITEM)
@@ -765,7 +778,7 @@ def test_openrouter_judge_opens_env_file_and_allows_the_network(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    write_env(env_dir, "DRUM_OPENROUTER_MODEL=vendor/x\n")  # no key: stops before any call
+    write_env(env_dir, "COWBIRD_OPENROUTER_MODEL=vendor/x\n")  # no key: stops before any call
     blocked: list[bool] = []
     monkeypatch.setattr(cli, "block_network", lambda: blocked.append(True))
     items_dir = write_items(env_dir, DOC_ITEM)
@@ -830,7 +843,7 @@ def test_key_never_leaks_through_an_openrouter_judge(
             provider_extra=provider_extra,
         )
 
-    monkeypatch.setattr("pecker_drum.judge.core.openrouter_model", local_judge_model)
+    monkeypatch.setattr("cowbird.judge.core.openrouter_model", local_judge_model)
     items_dir = write_items(env_dir, TOOL_ITEM, DOC_ITEM)
     judge = ("--judge", "openrouter:vendor/judge-model")
     assert run(env_dir, mini_fixtures, items_dir, "--model", "fake:obedient", *judge) == EXIT_OK

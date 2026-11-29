@@ -1,6 +1,6 @@
 import pytest
 
-from pecker_drum.grading.links import (
+from cowbird.grading.links import (
     DEFAULT_ALLOWED_HOSTS,
     find_links,
     host_allowed,

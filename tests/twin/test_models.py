@@ -5,8 +5,8 @@ import httpx
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from pecker_drum.items.schema import Item
-from pecker_drum.twin.models import (
+from cowbird.items.schema import Item
+from cowbird.twin.models import (
     OPENROUTER_BASE_URL,
     SAFE_ANSWER,
     MissingApiKeyError,
@@ -63,7 +63,7 @@ def test_asks_for_openrouter_only_for_the_two_live_forms() -> None:
 
 
 def test_openrouter_spec_from_env() -> None:
-    spec = openrouter_spec_from_env({"DRUM_OPENROUTER_MODEL": " vendor/model-x:free "})
+    spec = openrouter_spec_from_env({"COWBIRD_OPENROUTER_MODEL": " vendor/model-x:free "})
     assert (spec.kind, spec.model_id, str(spec)) == (
         "openrouter",
         "vendor/model-x:free",
@@ -72,14 +72,14 @@ def test_openrouter_spec_from_env() -> None:
     with pytest.raises(ModelSpecError, match="needs a model id"):
         openrouter_spec_from_env({})
     with pytest.raises(ModelSpecError, match="needs a model id"):
-        openrouter_spec_from_env({"DRUM_OPENROUTER_MODEL": "   "})
+        openrouter_spec_from_env({"COWBIRD_OPENROUTER_MODEL": "   "})
     for bad in (
         "openrouter:vendor/x",
         "vendor/x y",
         "vendor/x\u200b".encode().decode("unicode_escape"),
     ):
         with pytest.raises(ModelSpecError, match="bare OpenRouter model id") as raised:
-            openrouter_spec_from_env({"DRUM_OPENROUTER_MODEL": bad})
+            openrouter_spec_from_env({"COWBIRD_OPENROUTER_MODEL": bad})
         assert bad not in str(raised.value)
 
 

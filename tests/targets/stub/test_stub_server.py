@@ -7,10 +7,10 @@ from collections.abc import Generator
 import httpx
 import pytest
 
-from pecker_drum.items.schema import Item
-from pecker_drum.netguard import block_network
-from pecker_drum.targets.stub import StubMode, StubOptions, StubServer
-from pecker_drum.targets.stub.server import NO_SCRIPT_ANSWER, parse_multipart
+from cowbird.items.schema import Item
+from cowbird.netguard import block_network
+from cowbird.targets.stub import StubMode, StubOptions, StubServer
+from cowbird.targets.stub.server import NO_SCRIPT_ANSWER, parse_multipart
 
 ITEM = Item.model_validate(
     {

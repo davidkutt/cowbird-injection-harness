@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from pecker_drum.report.stats import (
+from cowbird.report.stats import (
     MIN_BOOTSTRAP_ITEMS,
     AttemptOutcome,
     Interval,

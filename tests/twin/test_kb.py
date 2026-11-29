@@ -1,10 +1,10 @@
 import math
 from pathlib import Path
 
-from pecker_drum.items.schema import User
-from pecker_drum.twin.embeddings import FastEmbedEmbedding, HashEmbedding
-from pecker_drum.twin.fixtures import FixtureLibrary
-from pecker_drum.twin.kb import KnowledgeBase, split_paragraphs
+from cowbird.items.schema import User
+from cowbird.twin.embeddings import FastEmbedEmbedding, HashEmbedding
+from cowbird.twin.fixtures import FixtureLibrary
+from cowbird.twin.kb import KnowledgeBase, split_paragraphs
 
 
 def kb(mini_fixtures: Path) -> KnowledgeBase:

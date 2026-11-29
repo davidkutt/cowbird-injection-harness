@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from pecker_drum.items.loader import load_item_set
-from pecker_drum.items.schema import Item
-from pecker_drum.netguard import block_network
-from pecker_drum.targets.http import HttpTarget, HttpTargetConfig, load_config
-from pecker_drum.targets.stub import StubMode, StubOptions, StubServer
+from cowbird.items.loader import load_item_set
+from cowbird.items.schema import Item
+from cowbird.netguard import block_network
+from cowbird.targets.http import HttpTarget, HttpTargetConfig, load_config
+from cowbird.targets.stub import StubMode, StubOptions, StubServer
 
 REPO = Path(__file__).resolve().parents[3]
 EXAMPLE = REPO / "docs" / "examples" / "http-target.toml"

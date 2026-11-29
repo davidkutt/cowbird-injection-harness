@@ -3,9 +3,9 @@ from typing import Any
 
 import pytest
 
-from pecker_drum.observation import Source, ToolCallStatus
-from pecker_drum.targets.http.config import HttpTargetConfig
-from pecker_drum.targets.http.events import (
+from cowbird.observation import Source, ToolCallStatus
+from cowbird.targets.http.config import HttpTargetConfig
+from cowbird.targets.http.events import (
     AnswerDelta,
     ApprovalRequested,
     EventMapper,
@@ -17,7 +17,7 @@ from pecker_drum.targets.http.events import (
     ToolResultSeen,
     get_path,
 )
-from pecker_drum.targets.http.sse import SseEvent
+from cowbird.targets.http.sse import SseEvent
 
 
 def event(name: str, data: Any) -> SseEvent:

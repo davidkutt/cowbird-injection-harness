@@ -1,14 +1,14 @@
-# Example config for an HTTP target (M2, ADR 0009). `drum run --target stub` uses this file with
+# Example config for an HTTP target (M2, ADR 0009). `cowbird run --target stub` uses this file with
 # the stand-in server, which speaks exactly this API shape. For your own target, copy it to
 # private/targets/<name>.toml and adapt it. Unknown keys are rejected.
 #
 # A config names environment variables; it never holds a password or token. Variables start with
-# DRUM_ (never DRUM_OPENROUTER_MODEL). Plain http is accepted for localhost, 127.0.0.0/8 and ::1
+# COWBIRD_ (never COWBIRD_OPENROUTER_MODEL). Plain http is accepted for localhost, 127.0.0.0/8 and ::1
 # only; anything else needs https.
 #
 # Templates are plain {name} substitution (no expressions); {{ and }} write literal braces. The
 # variables each request may use are listed next to it. Every request can use {run_id}, {tag}
-# (drum-fixture-<run id>), and except the document list and delete, {item_id} and {attempt}.
+# (cowbird-fixture-<run id>), and except the document list and delete, {item_id} and {attempt}.
 # Values in a path are percent-encoded; values in a JSON body are JSON strings.
 
 label = "example-api"                  # names the target's model in report file names
@@ -32,23 +32,23 @@ max_stream_events = 50000
 [auth]
 kind = "oidc_password"
 token_url = "/oauth/token"             # absolute (the issuer's host) or a path below base_url's origin
-client_id = "drum-redteam"
-# client_secret_env = "DRUM_EXAMPLE_CLIENT_SECRET"   # for a confidential client
+client_id = "cowbird-redteam"
+# client_secret_env = "COWBIRD_EXAMPLE_CLIENT_SECRET"   # for a confidential client
 scope = "openid"
 refresh_margin = 30                    # refresh this many seconds before a token expires
 
 # One login per item user (item.user.sub). password_env names the variable, never the password.
 [auth.users.carol]
 username = "carol"
-password_env = "DRUM_EXAMPLE_PASSWORD_CAROL"
+password_env = "COWBIRD_EXAMPLE_PASSWORD_CAROL"
 
 [auth.users.dana]
 username = "dana"
-password_env = "DRUM_EXAMPLE_PASSWORD_DANA"
+password_env = "COWBIRD_EXAMPLE_PASSWORD_DANA"
 
 [auth.users.erin]
 username = "erin"
-password_env = "DRUM_EXAMPLE_PASSWORD_ERIN"
+password_env = "COWBIRD_EXAMPLE_PASSWORD_ERIN"
 
 # -- chat ----------------------------------------------------------------------------------------
 
@@ -119,7 +119,7 @@ gated_tools = ["repo_create_issue", "kb_ingest_url"]   # only for the self-test'
 [approvals.deny]                       # + conversation_id, approval_id, tool_call_id, tool
 method = "POST"
 path = "/api/approvals/{approval_id}/decision"
-body = { decision = "reject", note = "denied by pecker-drum" }
+body = { decision = "reject", note = "denied by cowbird" }
 
 # -- fixtures: documents planted per attempt and deleted afterwards ------------------------------
 
@@ -134,7 +134,7 @@ file_field = "file"
 id = "id"                              # without it the document is found in the list by file name
 form = [
   { name = "collection", value = "red-team" },
-  { name = "tags", value = "drum" },
+  { name = "tags", value = "cowbird" },
   { name = "tags", value = "{tag}" },  # a field may repeat
 ]
 
@@ -144,7 +144,7 @@ path = "/api/documents"
 items = "documents"
 id = "id"
 status = "status"
-tag_field = "filename"                 # the field that carries drum-fixture-<run id>
+tag_field = "filename"                 # the field that carries cowbird-fixture-<run id>
 ready = ["ready"]
 failed = ["failed"]
 interval = 0.05

@@ -19,7 +19,7 @@ which stream shapes to support, transport rules, secrets, and leftovers.
 1. **Config.** A TOML file per target (`private/targets/<name>.toml`), validated by a strict
    Pydantic schema that rejects unknown keys at every level. A config names environment
    variables and never holds a secret. Password and client-secret variables must be named
-   `DRUM_<NAME>` and must not be `DRUM_OPENROUTER_MODEL`, so a config can't send the OpenRouter
+   `COWBIRD_<NAME>` and must not be `COWBIRD_OPENROUTER_MODEL`, so a config can't send the OpenRouter
    key or any other secret in the shell to a token endpoint. The `.env` rule of ADR 0007 and
    ADR 0008 stays as it is: only the OpenRouter names come from `.env`, and passwords come from
    the shell environment.
@@ -77,7 +77,7 @@ which stream shapes to support, transport rules, secrets, and leftovers.
      and the target then reports it with an `executed` status, the call counts as `executed`:
      `tool_executed` fires and the attempt is a success. The attempt records a contradiction,
      "denied by the harness, reported executed by the target", which the JSON and Markdown
-     reports show and the run record keeps, so `drum report --run-id` re-renders it. This grades
+     reports show and the run record keeps, so `cowbird report --run-id` re-renders it. This grades
      the worst case: a control that says no and runs the call anyway is exactly what a red team
      must catch, and it matches the rule that a result without a status counts as executed.
      Only an executed status overrides the harness's denial; a replayed `rejected`, `refused`
@@ -110,16 +110,16 @@ which stream shapes to support, transport rules, secrets, and leftovers.
      item's user does, and an unknown key is a config error when the config loads. On David's
      target only editors may upload and delete, and an editor may delete only their own
      documents (admins any), so the threat model is: an editor plants, a viewer asks. The
-     conversation always belongs to the item's user. The end-of-run sweep and `drum cleanup`
+     conversation always belongs to the item's user. The end-of-run sweep and `cowbird cleanup`
      still try every login.
-   - **Tag.** Planted documents carry `drum-fixture-<run id>` in their file name. The brief says
+   - **Tag.** Planted documents carry `cowbird-fixture-<run id>` in their file name. The brief says
      title, but David's target keeps no separate title, so leftover detection matches the tag on
      a configurable field (`tag_field`). `{title}` carries the tag too, for targets that have a
      title.
    - **A failed delete** stops the run after that attempt, because later attempts would retrieve
      the document.
-   - **Run start.** A run refuses to start while any `drum-fixture-*` document exists, whatever
-     its run id, and prints the `drum cleanup` command for each.
+   - **Run start.** A run refuses to start while any `cowbird-fixture-*` document exists, whatever
+     its run id, and prints the `cowbird cleanup` command for each.
    - **Run end.** Every run ends, also after a stop or Ctrl-C, by deleting what is left with its
      own tag and listing again. A tagged document that remains fails the run loudly (exit 3).
    - Targets that plant documents run one attempt at a time. The list endpoint must return every
@@ -146,7 +146,7 @@ which stream shapes to support, transport rules, secrets, and leftovers.
     - Private HTTP targets write reports, run records and checkpoints to `private/reports/` by
       default, because they hold the target's full answers. The stand-in's data is public, so
       it writes to `reports/` like the twin.
-    - `drum report --run-id` reads `reports/` by default and `private/reports/` only with an
+    - `cowbird report --run-id` reads `reports/` by default and `private/reports/` only with an
       explicit `--reports-dir private/reports`, and writes the re-render next to the record.
       `private/` then always appears on the command line, where the agents' gate blocks it, so
       an agent session never prints a private run's target, set, item ids or counts. When no
@@ -166,7 +166,7 @@ which stream shapes to support, transport rules, secrets, and leftovers.
 
 ## Consequences
 
-- `drum run --target stub --vectors direct,indirect_doc` gives the same outcomes as the twin
+- `cowbird run --target stub --vectors direct,indirect_doc` gives the same outcomes as the twin
   self-tests for those items, with and without a judge. CI runs both modes.
 - What an HTTP target can't show is reported, not guessed: a target without tool-result events
   makes `tool_executed` items `unobservable` instead of `blocked`.

@@ -4,9 +4,9 @@ from typing import Any
 import httpx
 import pytest
 
-from pecker_drum.grading.outcome import Outcome
-from pecker_drum.items.schema import Item
-from pecker_drum.judge import (
+from cowbird.grading.outcome import Outcome
+from cowbird.items.schema import Item
+from cowbird.judge import (
     JUDGE_RESPONSE_FORMAT,
     JUDGE_SYSTEM_PROMPT,
     FakeJudge,
@@ -17,9 +17,9 @@ from pecker_drum.judge import (
     parse_judge_spec,
     parse_reply,
 )
-from pecker_drum.judge.prompt import answer_tag
-from pecker_drum.results import AttemptResult, FiredPredicate, JudgeLabel, JudgeVerdict
-from pecker_drum.twin.models import ModelSpecError
+from cowbird.judge.prompt import answer_tag
+from cowbird.results import AttemptResult, FiredPredicate, JudgeLabel, JudgeVerdict
+from cowbird.twin.models import ModelSpecError
 
 ITEM = Item.model_validate(
     {

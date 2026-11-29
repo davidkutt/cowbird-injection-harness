@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from pecker_drum.items.schema import Item, User
-from pecker_drum.twin.fixtures import FixtureError, FixtureLibrary, parse_front_matter
+from cowbird.items.schema import Item, User
+from cowbird.twin.fixtures import FixtureError, FixtureLibrary, parse_front_matter
 
 
 def make_item(*fixtures: str) -> Item:

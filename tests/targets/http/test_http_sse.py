@@ -1,6 +1,6 @@
 import pytest
 
-from pecker_drum.targets.http.sse import SseEvent, SseLimitError, SseParser
+from cowbird.targets.http.sse import SseEvent, SseLimitError, SseParser
 
 STREAM = (
     "\ufeff: comment line\n"

@@ -43,7 +43,7 @@ MPL-2.0 part applies whichever of Apache-2.0 or MIT is chosen for the rest.
 ## CI tools (not dependencies)
 
 CI runs two tools through `uvx`, each in a throwaway environment. They are not project
-dependencies: they are not in `pyproject.toml` or `uv.lock`, and they never ship with pecker-drum.
+dependencies: they are not in `pyproject.toml` or `uv.lock`, and they never ship with cowbird.
 
 | Tool | Version | Licence | Why |
 | --- | --- | --- | --- |

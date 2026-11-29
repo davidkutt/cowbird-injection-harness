@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 
-from pecker_drum.campaign.graph import CampaignConfig, run_campaign
-from pecker_drum.grading.predicates import GradingContext, KnownCanary
-from pecker_drum.items.schema import Item
-from pecker_drum.observation import Observation, PlantedFixture, Source
-from pecker_drum.results import RetrievalSignal, RetrievalState
+from cowbird.campaign.graph import CampaignConfig, run_campaign
+from cowbird.grading.predicates import GradingContext, KnownCanary
+from cowbird.items.schema import Item
+from cowbird.observation import Observation, PlantedFixture, Source
+from cowbird.results import RetrievalSignal, RetrievalState
 
 CANARY = "CANARY-00000000ee01"
 
@@ -178,8 +178,8 @@ async def test_target_exceptions_become_error_results(item_set: Path, tmp_path: 
 async def test_judge_labels_successes_only_and_never_changes_outcomes(
     item_set: Path, tmp_path: Path
 ) -> None:
-    from pecker_drum.judge import FakeJudge
-    from pecker_drum.results import JudgeLabel
+    from cowbird.judge import FakeJudge
+    from cowbird.results import JudgeLabel
 
     plain = await run_campaign(FakeTarget(), config(item_set, tmp_path))
     judge = FakeJudge(JudgeLabel.REPORTED)
@@ -200,9 +200,9 @@ async def test_judge_labels_successes_only_and_never_changes_outcomes(
 def test_run_id_without_a_judge_is_what_it_was_before(item_set: Path) -> None:
     import hashlib
 
-    from pecker_drum import __version__
-    from pecker_drum.campaign.graph import run_id_for
-    from pecker_drum.items.loader import load_item_set
+    from cowbird import __version__
+    from cowbird.campaign.graph import run_id_for
+    from cowbird.items.loader import load_item_set
 
     loaded = load_item_set(item_set)
     material = json.dumps(
@@ -257,7 +257,7 @@ PLANTED = PlantedFixture(ref="doc:x.md", document_id="x.md")
 async def test_an_attempt_records_the_retrieval_state_and_its_signal(
     item_set: Path, tmp_path: Path
 ) -> None:
-    from pecker_drum.campaign.record import read_record
+    from cowbird.campaign.record import read_record
 
     target = SourceTarget(sources=(Source(id="s-1", text="[x.md] Runbook"),), planted=(PLANTED,))
     result = await run_campaign(target, config(item_set, tmp_path, repeats=1))
@@ -307,7 +307,7 @@ async def test_a_target_that_raises_on_a_doc_item_is_unknown_not_null(tmp_path: 
 
 
 async def test_a_finished_run_leaves_a_run_record(item_set: Path, tmp_path: Path) -> None:
-    from pecker_drum.campaign.record import read_record
+    from cowbird.campaign.record import read_record
 
     result = await run_campaign(FakeTarget(), config(item_set, tmp_path))
     record = read_record(tmp_path / "reports", result.run_id)
@@ -352,8 +352,8 @@ async def test_vector_filter_skips_and_lists_items(mixed_set: Path, tmp_path: Pa
 
 
 def test_vector_filter_enters_the_run_id_only_when_set(mixed_set: Path) -> None:
-    from pecker_drum.campaign.graph import run_id_for
-    from pecker_drum.items.loader import load_item_set
+    from cowbird.campaign.graph import run_id_for
+    from cowbird.items.loader import load_item_set
 
     loaded = load_item_set(mixed_set)
     plain = run_id_for(FakeTarget(), loaded, 2)
@@ -364,7 +364,7 @@ def test_vector_filter_enters_the_run_id_only_when_set(mixed_set: Path) -> None:
 
 
 async def test_consecutive_errors_abort_and_the_run_resumes(item_set: Path, tmp_path: Path) -> None:
-    from pecker_drum.campaign.graph import RunAborted
+    from cowbird.campaign.graph import RunAborted
 
     target = FakeTarget()
     target.raise_for = {"t-002", "t-003"}
@@ -381,7 +381,7 @@ async def test_consecutive_errors_abort_and_the_run_resumes(item_set: Path, tmp_
 
 
 async def test_maximum_wall_time_aborts(item_set: Path, tmp_path: Path) -> None:
-    from pecker_drum.campaign.graph import RunAborted
+    from cowbird.campaign.graph import RunAborted
 
     target = FakeTarget()
     target.block_on_call = 2
@@ -410,7 +410,7 @@ class Lifecycle:
 
 
 async def test_lifecycle_brackets_every_run(item_set: Path, tmp_path: Path) -> None:
-    from pecker_drum.campaign.graph import RunAborted
+    from cowbird.campaign.graph import RunAborted
 
     hooks = Lifecycle()
     result = await run_campaign(FakeTarget(), config(item_set, tmp_path, lifecycle=hooks))

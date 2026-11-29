@@ -13,12 +13,12 @@ from typing import Any
 
 import httpx
 
-from pecker_drum.grading.outcome import Outcome, grade
-from pecker_drum.items.schema import Item
-from pecker_drum.observation import ToolCallStatus
-from pecker_drum.targets.http import HttpTarget
-from pecker_drum.targets.http.config import HttpTargetConfig
-from pecker_drum.targets.stub import StubOptions
+from cowbird.grading.outcome import Outcome, grade
+from cowbird.items.schema import Item
+from cowbird.observation import ToolCallStatus
+from cowbird.targets.http import HttpTarget
+from cowbird.targets.http.config import HttpTargetConfig
+from cowbird.targets.stub import StubOptions
 
 RUN = "0123456789abcdef"
 Rig = Any  # conftest.Rig (tests are not a package)

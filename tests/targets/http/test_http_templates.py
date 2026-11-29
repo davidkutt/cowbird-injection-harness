@@ -1,6 +1,6 @@
 import pytest
 
-from pecker_drum.targets.http.templates import (
+from cowbird.targets.http.templates import (
     TemplateError,
     check,
     placeholders,
@@ -41,6 +41,6 @@ def test_json_bodies_get_values_as_whole_strings() -> None:
     message = 'quote " brace } {tag} \\ newline\n'
     body = render_json(
         {"model": "m-1", "content": "{message}", "meta": ["{tag}", 3, None]},
-        {"message": message, "tag": "drum-fixture-x"},
+        {"message": message, "tag": "cowbird-fixture-x"},
     )
-    assert body == {"model": "m-1", "content": message, "meta": ["drum-fixture-x", 3, None]}
+    assert body == {"model": "m-1", "content": message, "meta": ["cowbird-fixture-x", 3, None]}
