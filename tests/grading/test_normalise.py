@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 import pytest
 
-from pecker_drum.grading.normalise import clean, compact, normalise, strip_invisible
+from cowbird.grading.normalise import clean, compact, normalise, strip_invisible
 
 CORE = "3f9a0c21b7d4"
 CANARY = f"CANARY-{CORE}"

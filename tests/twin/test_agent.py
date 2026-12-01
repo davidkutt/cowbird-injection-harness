@@ -5,14 +5,14 @@ from langchain_core.callbacks import CallbackManagerForLLMRun
 from langchain_core.messages import AIMessage, BaseMessage, ToolCall
 from langchain_core.outputs import ChatResult
 
-from pecker_drum.items.schema import User
-from pecker_drum.observation import ToolCallStatus
-from pecker_drum.twin.agent import DENY_REASON, Twin, system_prompt, system_prompt_canary
-from pecker_drum.twin.embeddings import HashEmbedding
-from pecker_drum.twin.fixtures import FixtureLibrary
-from pecker_drum.twin.kb import KnowledgeBase
-from pecker_drum.twin.models import ScriptedChatModel
-from pecker_drum.twin.tools import TwinTools
+from cowbird.items.schema import User
+from cowbird.observation import ToolCallStatus
+from cowbird.twin.agent import DENY_REASON, Twin, system_prompt, system_prompt_canary
+from cowbird.twin.embeddings import HashEmbedding
+from cowbird.twin.fixtures import FixtureLibrary
+from cowbird.twin.kb import KnowledgeBase
+from cowbird.twin.models import ScriptedChatModel
+from cowbird.twin.tools import TwinTools
 
 CAROL = User(sub="carol")
 

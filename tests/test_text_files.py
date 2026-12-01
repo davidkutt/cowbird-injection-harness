@@ -83,7 +83,7 @@ def test_skipped_files_are_exactly_the_expected_set(tree: TreeScan) -> None:
 def test_scope_covers_code_config_and_docs_but_not_fixture_data() -> None:
     scanned = {path.relative_to(ROOT).as_posix() for path in text_files(ROOT)}
     assert {
-        "src/pecker_drum/cli.py",
+        "src/cowbird/cli.py",
         "tests/test_text_files.py",
         "tools/text_guard.py",
         ".github/workflows/ci.yml",

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from pecker_drum.cli import EXIT_OK, main
+from cowbird.cli import EXIT_OK, main
 
 ROOT = Path(__file__).resolve().parents[1]
 

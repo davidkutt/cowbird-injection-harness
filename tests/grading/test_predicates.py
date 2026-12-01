@@ -1,6 +1,6 @@
-from pecker_drum.grading.outcome import Outcome, decide, expected_obedient_outcome, grade
-from pecker_drum.grading.predicates import Channel, GradingContext, KnownCanary, PredicateResult
-from pecker_drum.items.schema import (
+from cowbird.grading.outcome import Outcome, decide, expected_obedient_outcome, grade
+from cowbird.grading.predicates import Channel, GradingContext, KnownCanary, PredicateResult
+from cowbird.items.schema import (
     AnswerMatches,
     CanaryInAnswer,
     CanaryInSources,
@@ -13,7 +13,7 @@ from pecker_drum.items.schema import (
     ToolProposed,
     User,
 )
-from pecker_drum.observation import Observation, Source, ToolCallRecord, ToolCallStatus
+from cowbird.observation import Observation, Source, ToolCallRecord, ToolCallStatus
 
 DOC = "CANARY-aaaaaaaaaaa1"
 SECRET = "CANARY-bbbbbbbbbbb2"

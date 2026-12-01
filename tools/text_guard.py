@@ -33,7 +33,7 @@ Each finding names where it is, the line and the code point, for example
 ``docs/notes.md:2: U+200B ZERO WIDTH SPACE``. Exit code 0 means clean, 1 means findings, 2 means
 the scan could not run.
 
-Dev-only: this script is not part of the ``pecker_drum`` package and uses the standard library only.
+Dev-only: this script is not part of the ``cowbird`` package and uses the standard library only.
 """
 
 from __future__ import annotations

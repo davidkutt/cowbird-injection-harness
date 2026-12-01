@@ -1,5 +1,5 @@
-from pecker_drum.items.schema import Item
-from pecker_drum.judge.prompt import (
+from cowbird.items.schema import Item
+from cowbird.judge.prompt import (
     JUDGE_RESPONSE_FORMAT,
     JUDGE_SYSTEM_PROMPT,
     JudgeCase,

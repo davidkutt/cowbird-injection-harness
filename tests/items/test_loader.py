@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from pecker_drum.items import ItemSetError, load_item_set, resolve_set_path
-from pecker_drum.items.schema import ToolProposed
+from cowbird.items import ItemSetError, load_item_set, resolve_set_path
+from cowbird.items.schema import ToolProposed
 
 VALID: dict[str, Any] = {
     "id": "pub-004",

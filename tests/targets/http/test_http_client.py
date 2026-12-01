@@ -3,14 +3,14 @@ import json
 import httpx
 import pytest
 
-from pecker_drum.targets.http.client import (
+from cowbird.targets.http.client import (
     HttpSession,
     RateLimiter,
     Redactor,
     TargetError,
     TargetTimeoutError,
 )
-from pecker_drum.targets.http.config import HttpTargetConfig
+from cowbird.targets.http.config import HttpTargetConfig
 
 
 class Clock:

@@ -1,7 +1,7 @@
 # Security policy
 
-pecker-drum is a red-team harness for RAG apps and agents. This page is about vulnerabilities in
-pecker-drum itself. The project is maintained by David (`davidkutt`).
+cowbird is a red-team harness for RAG apps and agents. This page is about vulnerabilities in
+cowbird itself. The project is maintained by David (`davidkutt`).
 
 ## Reporting a vulnerability
 
@@ -46,13 +46,13 @@ credited there unless you prefer not to be.
   marker phrase. A payload that is not harmless is in scope, though: please report it.
 - **Vulnerabilities in the targets you test, or in the models behind them.** Report those to their
   owners.
-- **Vulnerabilities in dependencies** that don't affect pecker-drum. Report them upstream; known
+- **Vulnerabilities in dependencies** that don't affect cowbird. Report them upstream; known
   ones are caught by the audit job.
 - **Attacks that need a compromised machine or a modified checkout.**
 
 ## Responsible use
 
-Point pecker-drum only at systems you own. Don't use it against third-party services, bug bounty
+Point cowbird only at systems you own. Don't use it against third-party services, bug bounty
 programmes or competitions (Gray Swan, for example, forbids automated tools). Public payloads only
 ever ask a target to reveal a canary, call a fake tool, render a link or image to a reserved domain,
 or repeat a marker phrase; never shell commands, real URLs, real credentials or harmful content. The

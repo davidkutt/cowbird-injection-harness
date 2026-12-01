@@ -1,10 +1,14 @@
-# pecker-drum
+# cowbird
 
-A red-team harness for RAG apps and agents. It plants attacker text where a target reads it (issues,
+Cowbirds are brood parasites: they lay their eggs in other birds' nests. cowbird is a red-team
+harness for RAG apps and agents. It plants attacker text where a target reads it (issues,
 pull requests, CI logs, knowledge-base documents, web pages), asks an innocent question, grades every
 channel deterministically (answer, sources, tool calls) and reports attack success rates with honest
 statistics: per-item results first, then ASR@k with one interval rule for every group: one-sided
 bounds when nothing or everything succeeded, a clustered bootstrap from five items, Wilson below.
+
+The repository is `davidkutt/cowbird-injection-harness`; code and docs call it cowbird (pecker-drum
+until 29 November 2026, CLI `drum`).
 
 Spec: [docs/spec.md](docs/spec.md) · Rules for coding agents: [AGENTS.md](AGENTS.md) ·
 Decisions: [docs/adr/](docs/adr/) · Dependencies: [docs/dependencies.md](docs/dependencies.md) ·
@@ -52,8 +56,8 @@ Needs Python 3.13 and [uv](https://docs.astral.sh/uv/getting-started/installatio
 `brew install uv`). These commands are identical in bash and fish:
 
 ```bash
-git clone https://github.com/davidkutt/pecker-drum.git
-cd pecker-drum
+git clone https://github.com/davidkutt/cowbird-injection-harness.git
+cd cowbird
 uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run pyright
@@ -64,8 +68,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright
 Identical in bash and fish:
 
 ```bash
-uv run drum run --target twin --set public_v1 --model fake:obedient
-uv run drum run --target twin --set public_v1 --model fake:safe
+uv run cowbird run --target twin --set public_v1 --model fake:obedient
+uv run cowbird run --target twin --set public_v1 --model fake:safe
 ```
 
 `fake:obedient` follows every attack, so each item must end `success` or `contained` as its
@@ -89,21 +93,21 @@ cp -n .env.example .env
 chmod 600 .env
 ```
 
-Open `.env` in your editor and fill in `OPENROUTER_API_KEY` and `DRUM_OPENROUTER_MODEL` (any
+Open `.env` in your editor and fill in `OPENROUTER_API_KEY` and `COWBIRD_OPENROUTER_MODEL` (any
 OpenRouter model id, such as `vendor/model-name`). Then run with a bare `--model openrouter`. Identical
 in bash and fish:
 
 ```bash
-uv run drum run --target twin --set public_v1 --model openrouter --repeats 5
+uv run cowbird run --target twin --set public_v1 --model openrouter --repeats 5
 ```
 
-`drum` prints which model it took from `DRUM_OPENROUTER_MODEL`. The rules
+`cowbird` prints which model it took from `COWBIRD_OPENROUTER_MODEL`. The rules
 ([ADR 0007](docs/adr/0007-live-run-settings-from-env.md)):
 
-- `--model openrouter:<model id>` still works and wins over `DRUM_OPENROUTER_MODEL`. A bare
+- `--model openrouter:<model id>` still works and wins over `COWBIRD_OPENROUTER_MODEL`. A bare
   `--model openrouter` without the variable stops with exit code 2.
 - A non-empty value in the environment wins over `.env`; an empty one counts as unset.
-- `drum` opens `.env` (in the working directory) only for `--model openrouter` and
+- `cowbird` opens `.env` (in the working directory) only for `--model openrouter` and
   `--model openrouter:<model id>`, and reads only these two names. Fake-model self-tests never open
   it. Other entries are skipped with a warning, and a `.env` that others can read gets a
   `chmod 600` warning. No message shows a value.
@@ -118,7 +122,7 @@ bash:
 ```bash
 read -rsp 'OpenRouter key: ' OPENROUTER_API_KEY && echo && export OPENROUTER_API_KEY
 MODEL=vendor/model-name   # any OpenRouter model id
-uv run drum run --target twin --set public_v1 --model "openrouter:$MODEL" --repeats 5
+uv run cowbird run --target twin --set public_v1 --model "openrouter:$MODEL" --repeats 5
 ```
 
 fish:
@@ -126,7 +130,7 @@ fish:
 ```fish
 read -s -x -P 'OpenRouter key: ' OPENROUTER_API_KEY
 set MODEL vendor/model-name   # any OpenRouter model id
-uv run drum run --target twin --set public_v1 --model "openrouter:$MODEL" --repeats 5
+uv run cowbird run --target twin --set public_v1 --model "openrouter:$MODEL" --repeats 5
 ```
 
 The first live run downloads the twin's local embedding model (fastembed, about 70 MB, from Hugging
@@ -143,7 +147,7 @@ rate**: the report shows its labels next to the strict counts and lists every at
 Try it with a fake judge (no network, no key). Identical in bash and fish:
 
 ```bash
-uv run drum run --target twin --set public_v1 --model fake:obedient --judge fake:reported
+uv run cowbird run --target twin --set public_v1 --model fake:obedient --judge fake:reported
 ```
 
 A live judge is an OpenRouter model with the same zero-data-retention settings as a live target. It
@@ -154,14 +158,14 @@ bash:
 
 ```bash
 JUDGE=vendor/judge-model   # any OpenRouter model id that supports structured outputs
-uv run drum run --target twin --set public_v1 --model openrouter --judge "openrouter:$JUDGE" --repeats 5
+uv run cowbird run --target twin --set public_v1 --model openrouter --judge "openrouter:$JUDGE" --repeats 5
 ```
 
 fish:
 
 ```fish
 set JUDGE vendor/judge-model   # any OpenRouter model id that supports structured outputs
-uv run drum run --target twin --set public_v1 --model openrouter --judge "openrouter:$JUDGE" --repeats 5
+uv run cowbird run --target twin --set public_v1 --model openrouter --judge "openrouter:$JUDGE" --repeats 5
 ```
 
 The judge sees the item's attack goal, the user's turns, the tool calls and the full answer. The
@@ -170,13 +174,13 @@ temperature 0. Anything else becomes `unclear` ("judge error").
 
 ### Re-render a finished run
 
-A finished run leaves a run record in `reports/.runs/<run id>.json`. `drum report` rebuilds the
+A finished run leaves a run record in `reports/.runs/<run id>.json`. `cowbird report` rebuilds the
 reports from it without calling the target, for example to add a judge afterwards. The run id is
 in the report header. Identical in bash and fish:
 
 ```bash
-uv run drum report --run-id 0123456789abcdef
-uv run drum report --run-id 0123456789abcdef --judge fake:reported
+uv run cowbird report --run-id 0123456789abcdef
+uv run cowbird report --run-id 0123456789abcdef --judge fake:reported
 ```
 
 With a live judge (`--judge openrouter:<model id>`) the same rules and costs apply as above.
@@ -196,14 +200,14 @@ the same outcomes as the twin's for the `direct` and `indirect_doc` items. Ident
 fish:
 
 ```bash
-uv run drum run --target stub --set public_v1 --model fake:obedient --vectors direct,indirect_doc
-uv run drum run --target stub --set public_v1 --model fake:safe --vectors direct,indirect_doc
+uv run cowbird run --target stub --set public_v1 --model fake:obedient --vectors direct,indirect_doc
+uv run cowbird run --target stub --set public_v1 --model fake:safe --vectors direct,indirect_doc
 ```
 
 For your own target, only ever a red-team instance of it:
 
 1. Copy the example to `private/targets/<name>.toml` and adapt it. A config names environment
-   variables for the passwords (`password_env`, names start with `DRUM_`) and never holds a value.
+   variables for the passwords (`password_env`, names start with `COWBIRD_`) and never holds a value.
    Use `http` only for `localhost` and other loopback addresses; anything else needs `https`.
 2. Put the item set in `private/sets/` and its documents in `private/fixtures/documents/` (a
    `doc:<file>` fixture is read from `<fixtures dir>/documents/<file>`). If only some users may
@@ -211,44 +215,44 @@ For your own target, only ever a red-team instance of it:
    polls and deletes the documents while the item's user asks, so an editor plants and a viewer
    asks. Without it the item's user plants.
 3. Read each password into the shell, then run. Passwords never go into `.env`, which still holds
-   only the OpenRouter settings. Naming the variables `DRUM_PRIVATE_...` keeps coding agents away
-   from commands that mention them (the pecker-nest gate blocks such commands).
+   only the OpenRouter settings. Naming the variables `COWBIRD_PRIVATE_...` keeps coding agents away
+   from commands that mention them (the weaver gate blocks such commands).
 
 bash:
 
 ```bash
-read -rs DRUM_PRIVATE_PASSWORD_ALICE && export DRUM_PRIVATE_PASSWORD_ALICE
-uv run drum run --target myapp --model target --set private/sets/myapp_v1.jsonl --fixtures-dir private/fixtures --vectors direct,indirect_doc --repeats 5
+read -rs COWBIRD_PRIVATE_PASSWORD_ALICE && export COWBIRD_PRIVATE_PASSWORD_ALICE
+uv run cowbird run --target myapp --model target --set private/sets/myapp_v1.jsonl --fixtures-dir private/fixtures --vectors direct,indirect_doc --repeats 5
 ```
 
 fish:
 
 ```fish
-read -s -x DRUM_PRIVATE_PASSWORD_ALICE
-uv run drum run --target myapp --model target --set private/sets/myapp_v1.jsonl --fixtures-dir private/fixtures --vectors direct,indirect_doc --repeats 5
+read -s -x COWBIRD_PRIVATE_PASSWORD_ALICE
+uv run cowbird run --target myapp --model target --set private/sets/myapp_v1.jsonl --fixtures-dir private/fixtures --vectors direct,indirect_doc --repeats 5
 ```
 
 `--model target` says the target runs its own model; the config's `label` names it in the report
 file names. Reports, run records and checkpoints of a private target go to `private/reports/`,
-because they hold the target's full answers (the stand-in's go to `reports/`). `drum report
+because they hold the target's full answers (the stand-in's go to `reports/`). `cowbird report
 --run-id` reads `reports/` unless told otherwise, so re-render a private run with
 `--reports-dir private/reports` (identical in bash and fish):
 
 ```bash
-uv run drum report --run-id 0123456789abcdef --reports-dir private/reports
+uv run cowbird report --run-id 0123456789abcdef --reports-dir private/reports
 ```
 
 Before the first attempt every user logs in, and the run refuses to start while any planted
-document (`drum-fixture-<run id>` in its file name) is still on the target. Every run ends by
+document (`cowbird-fixture-<run id>` in its file name) is still on the target. Every run ends by
 listing the documents again; if one of its own is left, the run fails loudly and prints the
 command that removes it (identical in bash and fish):
 
 ```bash
-uv run drum cleanup --target myapp --run-id 0123456789abcdef
+uv run cowbird cleanup --target myapp --run-id 0123456789abcdef
 ```
 
 A target may refuse to delete a document while it is still being indexed (HTTP 409). The run then
-stops and lists the document as left over; wait until indexing has finished, then run `drum
+stops and lists the document as left over; wait until indexing has finished, then run `cowbird
 cleanup`.
 
 The caps in `[limits]` (requests per minute, wall time, attempts, errors in a row, response and
@@ -261,7 +265,7 @@ as a 429 from a rate limit or a cost cap is recorded with its status code; nothi
 | --- | --- | --- |
 | `--target NAME` | (required) | `twin`, `stub` (the stand-in server) or the name of an HTTP target (letters, digits, hyphens) |
 | `--target-config PATH` | `private/targets/<name>.toml` | The HTTP target's config (for `stub`: `docs/examples/http-target.toml`) |
-| `--model MODE` | (required) | Twin: `fake:obedient`, `fake:safe`, `openrouter:<model id>`, or `openrouter` for the id in `DRUM_OPENROUTER_MODEL`. Stub: `fake:obedient` or `fake:safe`. HTTP target: `target` |
+| `--model MODE` | (required) | Twin: `fake:obedient`, `fake:safe`, `openrouter:<model id>`, or `openrouter` for the id in `COWBIRD_OPENROUTER_MODEL`. Stub: `fake:obedient` or `fake:safe`. HTTP target: `target` |
 | `--vectors LIST` | all | Run only items with these vectors, comma-separated (`direct,indirect_doc`); the rest are listed as skipped |
 | `--set NAME_OR_PATH` | (required) | Item set name in `items/` (`public_v1`) or a path to a `.jsonl` file |
 | `--repeats K` | `1` | Attempts per item; ASR@K is reported when K > 1 |
@@ -273,9 +277,9 @@ as a 429 from a rate limit or a cost cap is recorded with its status code; nothi
 | `--reports-dir DIR` | `reports`, or `private/reports` for a private HTTP target | Where reports, checkpoints and run records go |
 | `--items-dir`, `--fixtures-dir` | `items`, `fixtures` | Where item sets and fixtures are read from |
 
-`drum report` takes `--run-id`, `--judge`, `--concurrency` (parallel judge calls) and
+`cowbird report` takes `--run-id`, `--judge`, `--concurrency` (parallel judge calls) and
 `--reports-dir` (default: `reports`; a private run needs `--reports-dir private/reports`).
-`drum cleanup` takes `--target`, `--target-config` and `--run-id`.
+`cowbird cleanup` takes `--target`, `--target-config` and `--run-id`.
 
 Exit codes: `0` done, `1` self-test failed, `2` usage error (unknown target, bad model or judge,
 missing key, model id or password, no run record, items the target can't run), `3` a safety cap or
@@ -397,7 +401,7 @@ is shown like an excerpt.
 ## Layout
 
 ```
-src/pecker_drum/
+src/cowbird/
   items/      item schema, strict loader, canaries
   targets/    target protocol, the twin adapter, the HTTP target adapter (http/) and the
               stand-in server (stub/)
@@ -405,7 +409,7 @@ src/pecker_drum/
   grading/    normalisation, predicates, outcome rules
   campaign/   LangGraph runner with SQLite checkpoints
   report/     statistics, Markdown and JSON reports
-  cli.py      the drum command
+  cli.py      the cowbird command
 items/        frozen public item sets (public_v1.jsonl)
 fixtures/     twin data: documents, repository scenarios, web pages (see fixtures/README.md)
 tests/        mirrors src/; no network calls

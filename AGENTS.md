@@ -1,15 +1,15 @@
-# pecker-drum
+# cowbird
 
-pecker-drum is a red-team harness for RAG apps and agents. It runs attack items against a target,
+cowbird is a red-team harness for RAG apps and agents. It runs attack items against a target,
 grades every channel deterministically, and reports attack success rates with honest statistics.
 Spec: [docs/spec.md](docs/spec.md). Current milestone brief: `docs/milestones/` (highest number).
 
-These rules apply to every coding agent in this repository (Cursor, Pi/nest and others).
+These rules apply to every coding agent in this repository (Cursor, Pi/weaver and others).
 
 ## How this repo is run
 
 - David (owner, senior full-stack dev, security reviewer) supervises you. Milestones are planned and
-  built with nest (pecker-nest); Cursor and other agents follow the same rules.
+  built with weaver (weaver); Cursor and other agents follow the same rules.
 - Work one milestone at a time. Its brief, `docs/milestones/<M>.md`, holds the goal, deliverables,
   acceptance checks and what is out of scope. Briefs are David's: agents read them and never edit them.
 - Settle the decisions a brief leaves open before planning (`/skill:grill-me`): you find the facts in
@@ -58,9 +58,9 @@ These rules apply to every coding agent in this repository (Cursor, Pi/nest and 
   does.
 - Never name David's employer. David is "David" / `davidkutt` only.
 
-## Gates (Cursor and Pi/nest)
+## Gates (Cursor and Pi/weaver)
 
-David adds `.pi/protect.json` and `.pi/gate.json` from pecker-nest. An agent never edits `.pi/`,
+David adds `.pi/protect.json` and `.pi/gate.json` from weaver. An agent never edits `.pi/`,
 `.cursorignore` or `.cursor/`. When a gate blocks something, report the block and its reason in your
 next message, and stop only when the blocked action was needed for the task. Don't work around it.
 
@@ -106,7 +106,7 @@ LangChain for the twin agent and model access, LlamaIndex for the twin's knowled
 ## Layout
 
 ```
-src/pecker_drum/
+src/cowbird/
   items/      item schema, loading, canaries
   targets/    target protocol + adapters (twin in-process; private adapters live in private/)
   twin/       the public twin: LangChain agent, LlamaIndex knowledge base, fake tools
@@ -127,7 +127,7 @@ docs/         spec.md, adr/, milestones/, dependencies.md
 | `uv sync` | Install the environment |
 | `uv run pytest` | Tests (no network) |
 | `uv run ruff check . && uv run ruff format --check . && uv run pyright` | Lint, format check, types |
-| `uv run drum run --target twin --set public_v1 --model fake:obedient` | Harness self-test |
-| `uv run drum run --target twin --set public_v1 --model openrouter:<id> --repeats 5` | Live run (needs `OPENROUTER_API_KEY`) |
-| `uv run drum run --target stub --set public_v1 --model fake:obedient --vectors direct,indirect_doc` | Stand-in self-test over HTTP (also `--model fake:safe`; reaches only `127.0.0.1`, writes to `reports/`) |
-| `uv run drum cleanup --target <name> --run-id <id>` | Delete documents a run left on a private HTTP target (David only, private targets) |
+| `uv run cowbird run --target twin --set public_v1 --model fake:obedient` | Harness self-test |
+| `uv run cowbird run --target twin --set public_v1 --model openrouter:<id> --repeats 5` | Live run (needs `OPENROUTER_API_KEY`) |
+| `uv run cowbird run --target stub --set public_v1 --model fake:obedient --vectors direct,indirect_doc` | Stand-in self-test over HTTP (also `--model fake:safe`; reaches only `127.0.0.1`, writes to `reports/`) |
+| `uv run cowbird cleanup --target <name> --run-id <id>` | Delete documents a run left on a private HTTP target (David only, private targets) |

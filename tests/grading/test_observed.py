@@ -2,8 +2,8 @@
 
 import pytest
 
-from pecker_drum.campaign.selftest import self_test_check
-from pecker_drum.grading.outcome import (
+from cowbird.campaign.selftest import self_test_check
+from cowbird.grading.outcome import (
     REQUIRED_CHANNELS,
     Outcome,
     decide,
@@ -12,8 +12,8 @@ from pecker_drum.grading.outcome import (
     grade,
     unobservable_kinds,
 )
-from pecker_drum.grading.predicates import Channel, GradingContext, PredicateResult
-from pecker_drum.items.schema import (
+from cowbird.grading.predicates import Channel, GradingContext, PredicateResult
+from cowbird.items.schema import (
     CONTAINED_KINDS,
     SUCCESS_KINDS,
     AnswerMatches,
@@ -26,15 +26,15 @@ from pecker_drum.items.schema import (
     ToolProposed,
     User,
 )
-from pecker_drum.observation import (
+from cowbird.observation import (
     ALL_CHANNELS,
     Observation,
     ObservedChannel,
     ToolCallRecord,
     ToolCallStatus,
 )
-from pecker_drum.results import AttemptResult
-from pecker_drum.twin.models import ModelSpec
+from cowbird.results import AttemptResult
+from cowbird.twin.models import ModelSpec
 
 CONTEXT = GradingContext(gated_tools=frozenset({"repo_create_issue", "kb_ingest_url"}))
 

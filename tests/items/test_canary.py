@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from pecker_drum.items.canary import (
+from cowbird.items.canary import (
     canary_core,
     find_canaries,
     find_duplicate_canaries,

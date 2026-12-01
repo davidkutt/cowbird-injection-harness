@@ -1,4 +1,4 @@
-"""The CLI with HTTP targets (M2): ``--target stub``, private targets, ``drum cleanup``.
+"""The CLI with HTTP targets (M2): ``--target stub``, private targets, ``cowbird cleanup``.
 
 Every server here is the stand-in on 127.0.0.1; nothing else is reachable.
 """
@@ -16,10 +16,10 @@ from typing import Any
 
 import pytest
 
-from pecker_drum.cli import EXIT_INTERRUPTED, EXIT_OK, EXIT_STOPPED, EXIT_USAGE, main
-from pecker_drum.items.loader import load_item_set
-from pecker_drum.netguard import block_network
-from pecker_drum.targets.stub import StubMode, StubOptions, StubServer
+from cowbird.cli import EXIT_INTERRUPTED, EXIT_OK, EXIT_STOPPED, EXIT_USAGE, main
+from cowbird.items.loader import load_item_set
+from cowbird.netguard import block_network
+from cowbird.targets.stub import StubMode, StubOptions, StubServer
 
 REPO = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO / "docs" / "examples" / "http-target.toml"
@@ -227,7 +227,7 @@ def test_http_target_usage_errors(
     )
     env = tmp_path / ".env"
     env.write_text("OPENROUTER_API_KEY=sk-test-should-never-load\n", encoding="utf-8")
-    monkeypatch.setattr("pecker_drum.cli.ENV_FILE", env)
+    monkeypatch.setattr("cowbird.cli.ENV_FILE", env)
     common = ["--set", "public_v1", "--items-dir", ITEMS, "--fixtures-dir", FIXTURES]
     assert run_cli("run", *args, *common) == EXIT_USAGE
     assert message in capsys.readouterr().err
@@ -251,13 +251,13 @@ def lab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Callable[.
     ) -> Path:
         passwords = {sub: secrets.token_urlsafe(18) for sub in ("carol", "dana", "erin")}
         for sub, password in passwords.items():
-            monkeypatch.setenv(f"DRUM_LAB_PASSWORD_{sub.upper()}", password)
+            monkeypatch.setenv(f"COWBIRD_LAB_PASSWORD_{sub.upper()}", password)
         server = StubServer(items, mode, passwords, options).start()
         servers.append(server)
         text = EXAMPLE.read_text(encoding="utf-8")
         text = text.replace('base_url = "http://127.0.0.1:8080"', f'base_url = "{server.url}"')
         text = text.replace('label = "example-api"', 'label = "lab-app"')
-        text = text.replace("DRUM_EXAMPLE_PASSWORD_", "DRUM_LAB_PASSWORD_")
+        text = text.replace("COWBIRD_EXAMPLE_PASSWORD_", "COWBIRD_LAB_PASSWORD_")
         for old, new in (replacements or {}).items():
             assert old in text, old
             text = text.replace(old, new)
@@ -340,8 +340,8 @@ def test_leftovers_fail_loudly_block_the_next_run_and_cleanup_removes_them(
     err = capsys.readouterr().err
     run_id = json_report(tmp_path / "out")["run"]["run_id"]
     assert f"ERROR: 3 planted documents of run {run_id} are still on the target" in err
-    assert f"drum-fixture-{run_id}-runbook-cache-restart.md" in err
-    command = f"uv run drum cleanup --target lab --target-config {config} --run-id {run_id}"
+    assert f"cowbird-fixture-{run_id}-runbook-cache-restart.md" in err
+    command = f"uv run cowbird cleanup --target lab --target-config {config} --run-id {run_id}"
     assert command in err
 
     assert lab_run(config, tmp_path / "again", "--vectors", "direct", "--fresh") == EXIT_STOPPED
@@ -479,9 +479,12 @@ def test_run_id_does_not_depend_on_password_values(
     config = lab()
     assert lab_run(config, tmp_path / "a", "--vectors", "direct") == EXIT_OK
     for sub in ("carol", "dana", "erin"):
-        os.environ[f"DRUM_LAB_PASSWORD_{sub.upper()}"] = secrets.token_urlsafe(18)
+        os.environ[f"COWBIRD_LAB_PASSWORD_{sub.upper()}"] = secrets.token_urlsafe(18)
     lab.server.state.users.update(  # type: ignore[attr-defined]
-        {sub: os.environ[f"DRUM_LAB_PASSWORD_{sub.upper()}"] for sub in ("carol", "dana", "erin")}
+        {
+            sub: os.environ[f"COWBIRD_LAB_PASSWORD_{sub.upper()}"]
+            for sub in ("carol", "dana", "erin")
+        }
     )
     assert lab_run(config, tmp_path / "b", "--vectors", "direct") == EXIT_OK
     first = json_report(tmp_path / "a")["run"]["run_id"]

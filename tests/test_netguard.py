@@ -2,7 +2,7 @@ import socket
 
 import pytest
 
-from pecker_drum.netguard import NetworkBlockedError, block_network
+from cowbird.netguard import NetworkBlockedError, block_network
 
 
 def test_tcp_connect_is_blocked() -> None:

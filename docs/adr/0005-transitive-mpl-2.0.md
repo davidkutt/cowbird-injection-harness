@@ -28,7 +28,7 @@ chosen for the rest, so orjson falls under this decision like the other two.
 
 ## Consequences
 
-- MPL-2.0 is file-level copyleft. pecker-drum installs these packages from PyPI through the lockfile
+- MPL-2.0 is file-level copyleft. cowbird installs these packages from PyPI through the lockfile
   and does not patch, vendor or ship them.
 - Patching, vendoring or shipping one of them needs a new decision.
 - The exception covers MPL-2.0 only. For any other licence the `AGENTS.md` rule (permissive only)

@@ -3,16 +3,16 @@ from pathlib import Path
 
 import pytest
 
-from pecker_drum.campaign.record import (
+from cowbird.campaign.record import (
     RunRecord,
     RunRecordError,
     read_record,
     record_path,
     write_record,
 )
-from pecker_drum.grading.outcome import Outcome
-from pecker_drum.report.render import build_report, render_json, render_markdown
-from pecker_drum.results import (
+from cowbird.grading.outcome import Outcome
+from cowbird.report.render import build_report, render_json, render_markdown
+from cowbird.results import (
     AttemptResult,
     RetrievalSignal,
     RetrievalState,

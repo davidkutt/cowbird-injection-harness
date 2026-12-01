@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 from markdown_it import MarkdownIt
 
-from pecker_drum.grading.outcome import Outcome
-from pecker_drum.items.schema import Item
-from pecker_drum.observation import Usage
-from pecker_drum.report.excerpt import escape_answer, escape_excerpt
-from pecker_drum.report.render import (
+from cowbird.grading.outcome import Outcome
+from cowbird.items.schema import Item
+from cowbird.observation import Usage
+from cowbird.report.excerpt import escape_answer, escape_excerpt
+from cowbird.report.render import (
     SelfTestRow,
     build_report,
     estimate,
@@ -24,8 +24,8 @@ from pecker_drum.report.render import (
     report_paths,
     write_report,
 )
-from pecker_drum.report.stats import Interval, upper_bound_zero
-from pecker_drum.results import (
+from cowbird.report.stats import Interval, upper_bound_zero
+from cowbird.results import (
     AttemptResult,
     FiredPredicate,
     JudgeLabel,

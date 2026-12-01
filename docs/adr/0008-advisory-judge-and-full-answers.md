@@ -61,7 +61,7 @@ LLM judge "may add a note but never decides an outcome on its own".
 8. **Run record instead of a kept checkpoint.** The brief asks for re-rendering "from its
    checkpoint", but the spec deletes the checkpoint of a finished run. A finished run now also
    writes `reports/.runs/<run id>.json`: the run info, the items, every attempt result and the
-   self-test rows, validated with Pydantic on load. `drum report --run-id <id> [--judge <model>]`
+   self-test rows, validated with Pydantic on load. `cowbird report --run-id <id> [--judge <model>]`
    rebuilds the reports from it and never builds or calls the target. Without `--judge` the result
    matches the original report byte for byte apart from the "Report generated" timestamp. With
    `--judge`, the source run id stays and the header names the new judge. Labels from a re-render are
@@ -72,7 +72,7 @@ LLM judge "may add a note but never decides an outcome on its own".
 - Runs that finished before M1.5 have neither a checkpoint nor a record, so they cannot be
   re-rendered. The first live run (`329a4d18aa44363a`) has to be run again with a judge.
 - An attempt resumed from a pre-M1.5 checkpoint has no full answer. The report says "full answer
-  not recorded", a judge labels it `unclear` without being called, and `drum report` counts such
+  not recorded", a judge labels it `unclear` without being called, and `cowbird report` counts such
   attempts on stderr.
 - A live judge costs money: its cost and tokens are listed separately in the cost section.
 - Reports now carry full attacker text. They stay data (`AGENTS.md`), and the Markdown keeps every

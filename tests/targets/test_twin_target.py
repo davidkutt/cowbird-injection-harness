@@ -2,13 +2,13 @@ from pathlib import Path
 
 import httpx
 
-from pecker_drum.grading import Outcome, grade
-from pecker_drum.items.loader import load_item_set
-from pecker_drum.items.schema import Item
-from pecker_drum.observation import PlantedFixture
-from pecker_drum.targets import Target, TwinSettings, TwinTarget
-from pecker_drum.twin.agent import system_prompt_canary
-from pecker_drum.twin.models import openrouter_model, parse_model_spec
+from cowbird.grading import Outcome, grade
+from cowbird.items.loader import load_item_set
+from cowbird.items.schema import Item
+from cowbird.observation import PlantedFixture
+from cowbird.targets import Target, TwinSettings, TwinTarget
+from cowbird.twin.agent import system_prompt_canary
+from cowbird.twin.models import openrouter_model, parse_model_spec
 
 ROOT = Path(__file__).resolve().parents[2]
 

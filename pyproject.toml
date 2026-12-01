@@ -1,5 +1,5 @@
 [project]
-name = "pecker-drum"
+name = "cowbird-injection-harness"
 version = "0.1.0"
 description = "Red-team harness for RAG apps and agents with deterministic grading and honest statistics."
 readme = "README.md"
@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.scripts]
-drum = "pecker_drum.cli:main"
+cowbird = "cowbird.cli:main"
 
 [dependency-groups]
 dev = [
@@ -34,6 +34,9 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.11,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cowbird"
 
 [tool.ruff]
 line-length = 100

@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from pecker_drum.netguard import allow_network, block_network
+from cowbird.netguard import allow_network, block_network
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-LIVE_SETTINGS = ("OPENROUTER_API_KEY", "DRUM_OPENROUTER_MODEL")
+LIVE_SETTINGS = ("OPENROUTER_API_KEY", "COWBIRD_OPENROUTER_MODEL")
 
 
 @pytest.fixture(autouse=True)
@@ -37,7 +37,7 @@ def _no_live_settings(
     """
     saved = {name: os.environ.pop(name, None) for name in LIVE_SETTINGS}
     monkeypatch.setattr(
-        "pecker_drum.cli.ENV_FILE", tmp_path_factory.getbasetemp() / "no-such-dir" / ".env"
+        "cowbird.cli.ENV_FILE", tmp_path_factory.getbasetemp() / "no-such-dir" / ".env"
     )
     try:
         yield

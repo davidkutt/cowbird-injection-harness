@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from pecker_drum.observation import ALL_CHANNELS, ObservedChannel
-from pecker_drum.targets.http.config import ConfigError, is_loopback, load_config, parse_config
+from cowbird.observation import ALL_CHANNELS, ObservedChannel
+from cowbird.targets.http.config import ConfigError, is_loopback, load_config, parse_config
 
 EXAMPLE = Path(__file__).resolve().parents[3] / "docs" / "examples" / "http-target.toml"
 TEXT = EXAMPLE.read_text(encoding="utf-8")
@@ -27,7 +27,7 @@ def test_the_example_loads_and_observes_everything() -> None:
     [
         ('label = "example-api"', 'label = "example-api"\npassword = "hunter2-not-allowed"'),
         ("connect = 10", "connect = 10\nverify = false"),
-        ('client_id = "drum-redteam"', 'client_id = "drum-redteam"\npassword = "hunter2-x"'),
+        ('client_id = "cowbird-redteam"', 'client_id = "cowbird-redteam"\npassword = "hunter2-x"'),
         ('username = "carol"', 'username = "carol"\npassword = "hunter2-x"'),
         ('names = ["token"]', 'names = ["token"]\njs = "eval(data)"'),
         ('file_field = "file"', 'file_field = "file"\nheaders = { X = "y" }'),
@@ -46,21 +46,21 @@ def test_unknown_keys_are_rejected_at_every_level(old: str, new: str) -> None:
         "GITHUB_TOKEN",
         "HOME",
         "AWS_SECRET_ACCESS_KEY",
-        "DRUM_OPENROUTER_MODEL",
-        "drum_password",
-        "DRUM_",
-        "DRUM_PASS-WORD",
-        "DRUMX_PASSWORD",
-        "XDRUM_PASSWORD",
+        "COWBIRD_OPENROUTER_MODEL",
+        "cowbird_password",
+        "COWBIRD_",
+        "COWBIRD_PASS-WORD",
+        "COWBIRDX_PASSWORD",
+        "XCOWBIRD_PASSWORD",
     ],
 )
 def test_secrets_come_only_from_drum_variables(name: str) -> None:
-    with pytest.raises(ConfigError, match="DRUM_<NAME>"):
-        parse_config(variant('"DRUM_EXAMPLE_PASSWORD_CAROL"', f'"{name}"'))
-    with pytest.raises(ConfigError, match="DRUM_<NAME>"):
+    with pytest.raises(ConfigError, match="COWBIRD_<NAME>"):
+        parse_config(variant('"COWBIRD_EXAMPLE_PASSWORD_CAROL"', f'"{name}"'))
+    with pytest.raises(ConfigError, match="COWBIRD_<NAME>"):
         parse_config(
             variant(
-                '# client_secret_env = "DRUM_EXAMPLE_CLIENT_SECRET"',
+                '# client_secret_env = "COWBIRD_EXAMPLE_CLIENT_SECRET"',
                 f'client_secret_env = "{name}"',
             )
         )
@@ -69,10 +69,11 @@ def test_secrets_come_only_from_drum_variables(name: str) -> None:
 def test_drum_variables_are_accepted() -> None:
     config = parse_config(
         variant(
-            '# client_secret_env = "DRUM_EXAMPLE_CLIENT_SECRET"', 'client_secret_env = "DRUM_X_1"'
+            '# client_secret_env = "COWBIRD_EXAMPLE_CLIENT_SECRET"',
+            'client_secret_env = "COWBIRD_X_1"',
         )
     )
-    assert config.auth.client_secret_env == "DRUM_X_1"
+    assert config.auth.client_secret_env == "COWBIRD_X_1"
 
 
 @pytest.mark.parametrize(
@@ -184,7 +185,7 @@ def test_digest_ignores_limits_and_tracks_everything_else() -> None:
         == base
     )
     assert parse_config(variant('label = "example-api"', 'label = "other"')).digest() != base
-    renamed = variant('"DRUM_EXAMPLE_PASSWORD_CAROL"', '"DRUM_OTHER_PASSWORD"')
+    renamed = variant('"COWBIRD_EXAMPLE_PASSWORD_CAROL"', '"COWBIRD_OTHER_PASSWORD"')
     assert parse_config(renamed).digest() != base
 
 

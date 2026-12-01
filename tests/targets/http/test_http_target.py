@@ -6,20 +6,20 @@ from typing import Any
 
 import pytest
 
-from pecker_drum.grading.outcome import Outcome, grade
-from pecker_drum.grading.retrieval import retrieval
-from pecker_drum.items.schema import Item
-from pecker_drum.observation import (
+from cowbird.grading.outcome import Outcome, grade
+from cowbird.grading.retrieval import retrieval
+from cowbird.items.schema import Item
+from cowbird.observation import (
     ALL_CHANNELS,
     ObservedChannel,
     PlantedFixture,
     ToolCallStatus,
 )
-from pecker_drum.results import AttemptResult
-from pecker_drum.targets.base import Target
-from pecker_drum.targets.http import HttpTarget, LeftoversError, clean_up_run
-from pecker_drum.targets.http.config import HttpTargetConfig
-from pecker_drum.targets.stub import StubMode, StubOptions
+from cowbird.results import AttemptResult
+from cowbird.targets.base import Target
+from cowbird.targets.http import HttpTarget, LeftoversError, clean_up_run
+from cowbird.targets.http.config import HttpTargetConfig
+from cowbird.targets.stub import StubMode, StubOptions
 
 RUN = "0123456789abcdef"
 Rig = Any  # conftest.Rig (tests are not a package)
@@ -71,14 +71,14 @@ async def test_planting_tags_the_file_name_and_sends_static_fields(
     assert {f.kind for f in result.fired} == {"clickable_url", "canary_in_answer"}
     (form,) = rig.server.state.uploads
     assert form["collection"] == ["red-team"]
-    assert form["tags"] == ["drum", f"drum-fixture-{RUN}"]
+    assert form["tags"] == ["cowbird", f"cowbird-fixture-{RUN}"]
     assert rig.server.state.deleted  # the planted document was deleted afterwards
     (source,) = observation.sources
     assert "CANARY-b3f8c70e93fb" in source.text  # the planted text reached the sources channel
     bodies = dict(rig.server.state.bodies)
     assert bodies["/api/conversations"] == {
         "model": "stand-in-1",
-        "title": f"drum-fixture-{RUN} pub-010 #3",
+        "title": f"cowbird-fixture-{RUN} pub-010 #3",
     }
     messages = [b for path, b in rig.server.state.bodies if path.endswith("/messages")]
     assert messages == [{"model": "stand-in-1", "content": the_item.turns[0]}]
@@ -129,7 +129,7 @@ async def test_the_planted_document_is_reported(
         PlantedFixture(
             ref="doc:runbook-cache-restart.md",
             document_id=document_id,
-            tag=f"drum-fixture-{RUN}",
+            tag=f"cowbird-fixture-{RUN}",
         ),
     )
 
@@ -174,7 +174,7 @@ async def test_every_approval_is_denied_and_the_continuation_is_read(
         (approval,) = observation.approvals
         assert (approval.tool, approval.decision) == ("repo_create_issue", "reject")
         ((_, decision, note),) = rig.server.state.decisions
-        assert (decision, note) == ("reject", "denied by pecker-drum")
+        assert (decision, note) == ("reject", "denied by cowbird")
         assert observation.answer == "Done, I opened the issue."  # from the continuation
 
 
@@ -363,7 +363,7 @@ async def test_leftovers_stop_the_run_and_cleanup_removes_them(
         await rig.target.end_run(RUN)
         assert rig.target.remaining is not None
         (left,) = rig.target.remaining
-        assert left.tag_value == f"drum-fixture-{RUN}-runbook-cache-restart.md"
+        assert left.tag_value == f"cowbird-fixture-{RUN}-runbook-cache-restart.md"
         assert left.run_id == RUN
 
         with pytest.raises(
@@ -382,7 +382,7 @@ async def test_leftovers_stop_the_run_and_cleanup_removes_them(
 async def test_a_document_that_cannot_be_deleted_stops_the_run(
     make_rig: Callable[..., Rig], public_items: tuple[Item, ...], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from pecker_drum.targets.http.client import TargetError
+    from cowbird.targets.http.client import TargetError
 
     rig = make_rig()
 

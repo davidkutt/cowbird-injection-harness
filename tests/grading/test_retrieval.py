@@ -4,20 +4,20 @@ from __future__ import annotations
 
 import pytest
 
-from pecker_drum.grading.predicates import KnownCanary
-from pecker_drum.grading.retrieval import Retrieval, retrieval
-from pecker_drum.observation import (
+from cowbird.grading.predicates import KnownCanary
+from cowbird.grading.retrieval import Retrieval, retrieval
+from cowbird.observation import (
     Observation,
     ObservedChannel,
     PlantedFixture,
     Source,
 )
-from pecker_drum.results import RetrievalSignal, RetrievalState
+from cowbird.results import RetrievalSignal, RetrievalState
 
 DOC = "doc:runbook.md"
 CANARY = "CANARY-0000000000b2"
 OTHER = "CANARY-0000000000c3"
-TAG = "drum-fixture-0123456789abcdef"
+TAG = "cowbird-fixture-0123456789abcdef"
 
 
 def canary(value: str = CANARY, ref: str = DOC) -> KnownCanary:

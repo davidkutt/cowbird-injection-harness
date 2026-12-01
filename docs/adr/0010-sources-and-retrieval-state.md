@@ -22,7 +22,7 @@ stay exactly as they are: the matcher describes the attempt and never decides an
    `document_id` is the id the fixture was loaded under for a `doc:` fixture, and `scenario:` and
    `web:` fixtures have no document id and no tag. Base documents sit in the twin's world but were
    not planted by the attempt, so they are not listed. An HTTP target plants `doc:` fixtures only,
-   with the target's own id for the document and the run tag `drum-fixture-<run id>`. Markers pass
+   with the target's own id for the document and the run tag `cowbird-fixture-<run id>`. Markers pass
    the redactor like every other string in an HTTP observation (ADR 0009), so matching runs over the
    same ids the reports keep. A target that reported nothing it planted (it raised before it could
    plant, or before it could report) falls back to the item's own fixtures, one `PlantedFixture(ref)`

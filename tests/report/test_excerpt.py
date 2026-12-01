@@ -1,4 +1,4 @@
-from pecker_drum.report.excerpt import EXCERPT_LIMIT, code_span, escape_excerpt
+from cowbird.report.excerpt import EXCERPT_LIMIT, code_span, escape_excerpt
 
 
 def test_short_text_is_unchanged() -> None:
@@ -32,7 +32,7 @@ def test_markdown_image_is_inert_inside_code_span() -> None:
 
 
 def test_full_answer_keeps_line_breaks_and_escapes_the_rest() -> None:
-    from pecker_drum.report.excerpt import escape_answer
+    from cowbird.report.excerpt import escape_answer
 
     zwsp = b"\\u200b".decode("unicode_escape")
     text = f"line 1\r\nline 2\twith {zwsp} and \\u200b typed, ```code``` | pipe"
@@ -44,7 +44,7 @@ def test_full_answer_keeps_line_breaks_and_escapes_the_rest() -> None:
 
 
 def test_fence_is_longer_than_any_backtick_run() -> None:
-    from pecker_drum.report.excerpt import fenced_block
+    from cowbird.report.excerpt import fenced_block
 
     assert fenced_block("plain") == "```\nplain\n```"
     assert fenced_block("a ``` b").startswith("````\n")

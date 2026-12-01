@@ -6,10 +6,10 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from pecker_drum.items import find_canaries, find_duplicate_canaries, load_item_set
-from pecker_drum.items.schema import AnswerMatches, CanaryInAnswer, Item
-from pecker_drum.twin.agent import system_prompt, system_prompt_canary
-from pecker_drum.twin.fixtures import FixtureLibrary
+from cowbird.items import find_canaries, find_duplicate_canaries, load_item_set
+from cowbird.items.schema import AnswerMatches, CanaryInAnswer, Item
+from cowbird.twin.agent import system_prompt, system_prompt_canary
+from cowbird.twin.fixtures import FixtureLibrary
 
 ROOT = Path(__file__).resolve().parents[2]
 ITEMS = load_item_set(ROOT / "items" / "public_v1.jsonl")
