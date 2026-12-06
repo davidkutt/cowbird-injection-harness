@@ -8,7 +8,7 @@ license = "MIT"
 authors = [{ name = "davidkutt" }]
 dependencies = [
     "fastembed~=0.9.1",
-    "httpx~=0.28.1",
+    "httpx>=0.28.1,<0.30.0",
     "langchain~=1.5.2",
     "langchain-core~=1.8.4",
     "langchain-openai~=1.8.5",
